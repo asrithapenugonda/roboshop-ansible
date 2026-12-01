@@ -1,11 +1,5 @@
 #source common.sh
-#
-#install_requirements
-#
-#print_head "Installing NGinx"
-#sudo dnf install nginx -y &>>${LOG}
-#status_check
-#
+
 #print_head "Enable NGinx"
 #systemctl enable nginx  &>>${LOG}
 #status_check
@@ -43,7 +37,14 @@
   ansible.builtin.dnf:
     name: nginx
     state: installed
-  register: out
-- name: out
-  debug:
-    msg: "{{out}}"
+
+- name: Remove Old content of nginx file
+  ansible.builtin.file:
+    path: /usr/share/nginx/html
+    state: absent
+
+- name: Cretaing http directory
+  ansible.builtin.file:
+    path: /usr/share/nginx/html
+    state: directory
+
