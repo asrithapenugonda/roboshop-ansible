@@ -7,11 +7,7 @@
 #print_head "start nginx"
 #systemctl start nginx  &>>${LOG}
 #status_check
-#
-#print_head "Deleting content in nginx file"
-#rm -rf /usr/share/nginx/html/* &>>${LOG}
-#status_check
-#
+
 #print_head "Downloading frontend zip file"
 #curl -o /tmp/frontend.zip https://roboshop-artifacts.s3.amazonaws.com/frontend.zip &>>${LOG}
 #status_check
@@ -47,4 +43,10 @@
   ansible.builtin.file:
     path: /usr/share/nginx/html
     state: directory
+
+- name: Download and extract frontend filr
+  ansible.builtin.unarchive:
+    url: https://roboshop-artifacts.s3.amazonaws.com/frontend.zip
+    dest: /usr/share/nginx/html
+    remote_src: yes
 
