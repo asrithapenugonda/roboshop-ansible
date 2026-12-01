@@ -46,4 +46,4 @@
     register: out
 - name: out
   debug:
-    msg: {{out}}
+    msg: "{{out}}"
