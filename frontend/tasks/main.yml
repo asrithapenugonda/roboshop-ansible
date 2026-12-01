@@ -43,7 +43,7 @@
   ansible.builtin.dnf:
     name: nginx
     state: installed
-    register: out
+  register: out
 - name: out
   debug:
     msg: "{{out}}"
