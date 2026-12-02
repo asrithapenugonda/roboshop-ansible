@@ -74,6 +74,11 @@
     state: restarted
     enabled: yes
 
+- name: load schema
+  community.mongodb.mongodb-shell:
+    file: "/app/schema/catalogue.js"
+    idempotent: yes
+
 
 
 
