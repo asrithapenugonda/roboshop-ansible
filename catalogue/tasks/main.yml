@@ -57,10 +57,10 @@
     dest: /app
     remote_src: yes
 
-- name: Installing nodejs depandancies
-  community.general.npm:
-    path: /app
-    state: latest
+- name: Install Node.js dependencies
+  ansible.builtin.command:
+    cmd: npm install
+    chdir: /app
 
 - name: copy systemd file
   ansible.builtin.copy:
