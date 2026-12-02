@@ -36,3 +36,44 @@
   ansible.builtin.dnf:
     name: nodejs
     state: installed
+
+- name: Add application user
+  ansible.builtin.user:
+    name: roboshop
+
+- name: remove old content
+  anisble.builtin.file:
+    path: /app
+    state: absent
+
+- name: Create app directory
+  ansible.builtin.file:
+    path: /app
+    state: directory
+
+- name: downlaod catalogue app content
+  ansible.builtin.unarchive:
+    src: https://roboshop-artifacts.s3.amazonaws.com/${component}.zip
+    dest: /app
+    remote_src: yes
+
+- name: Installing nodejs depandancies
+  community.general.npm:
+    path: /app
+    state: latest
+
+- name: copy systemd file
+  ansible.builtin.copy:
+    src: catalogue.service
+    dest: /etc/systemd/system/catalogue.service
+
+- name: Start catalogue service
+  ansible.builtin.systemd:
+    name: catalogue
+    daemon_reload: yes
+    state: restarted
+    enabled: yes
+
+
+
+
