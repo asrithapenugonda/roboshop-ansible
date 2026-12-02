@@ -74,11 +74,13 @@
     state: restarted
     enabled: yes
 
-- name: load schema
-  community.mongodb.mongodb-shell:
+
+- name: Load catalogue schema
+  community.mongodb.mongodb_shell:
     login_host: mongodb-dev.robospace.online
-    file: "/app/schema/catalogue.js"
+    file: /app/schema/catalogue.js
     idempotent: yes
+
 
 
 
