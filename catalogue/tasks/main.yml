@@ -42,7 +42,7 @@
     name: roboshop
 
 - name: remove old content
-  anisble.builtin.file:
+  ansible.builtin.file:
     path: /app
     state: absent
 
