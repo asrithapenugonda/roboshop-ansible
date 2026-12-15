@@ -74,6 +74,16 @@
     state: restarted
     enabled: yes
 
+- name: Copy Mongodb repo file
+  ansible.builtin.copy:
+    src: mongodb.repo
+    dest: /etc/yum.repos.d/mongo.repo
+
+- name: Install mongodb
+  ansible.builtin.dnf:
+    name: mongodb-org
+    state: installed
+
 
 - name: Load catalogue schema
   community.mongodb.mongodb_shell:
