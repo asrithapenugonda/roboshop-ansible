@@ -1,0 +1,51 @@
+#source common.sh
+#
+#
+#print_head "Diabale existing redis"
+#dnf module disable redis -y &>>${LOG}
+#
+#status_check
+#
+#  #print_head "Enable redis version 6"
+#  #dnf module enable redis:6.2 -y &>>${LOG}
+#  #status_check
+#
+#print_head "Installing redis"
+#dnf install redis -y  &>>${LOG}
+#status_check
+#
+#print_head "Changing listen address to 0.0.0.0"
+#sed -i -e 's/127.0.0.1/0.0.0.0/' /etc/redis/redis.conf &>>${LOG}
+#status_check
+#
+#print_head "Enable redis"
+#systemctl enable redis &>>${LOG}
+#status_check
+#
+#print_head "restart redis"
+#systemctl restart redis &>>${LOG}
+#status_check
+
+- name: Disable existing redis
+  ansible.builtin.command:
+    cmd: dnf module disable redis -y
+
+- name: Enable redis
+  ansible.builtin.command:
+    cmd: dnf module enable redis -y
+
+- name: Install redis
+  ansible.builtin.dnf:
+    name: redis
+    state: installed
+
+- name: Change listen address
+  ansible.builtin.replace:
+    path: /etc/redis/redis.conf
+    regexp: '127.0.0.1'
+    replace: '0.0.0.0'
+
+- name: Start and enable redis
+  ansible.builtin.systemd:
+    state: restarted
+    enabled: yes
