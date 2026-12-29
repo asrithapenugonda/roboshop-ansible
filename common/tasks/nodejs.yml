@@ -49,26 +49,7 @@
     state: restarted
     enabled: yes
 
-- name: Copy Mongodb repo file
-  ansible.builtin.copy:
-    src: mongodb.repo
-    dest: /etc/yum.repos.d/mongo.repo
+- name: Load schema
+  import_tasks: "{{schema_type}}-schema.yml"
   when: schema_load
-
-- name: Install mongodb
-  ansible.builtin.dnf:
-    name: mongodb-org
-    state: installed
-  when: schema_load
-
-
-- name: Load catalogue schema
-  community.mongodb.mongodb_shell:
-    login_host: mongodb-dev.robospace.online
-    file: /app/schema/{{component}}.js
-    idempotent: yes
-  when: schema_load
-
-
-
 
