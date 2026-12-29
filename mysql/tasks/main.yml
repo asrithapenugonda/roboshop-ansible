@@ -21,26 +21,36 @@
     state: restarted
     enabled: yes
 
-
 - name: Configure MySQL root password and remote access
   ansible.builtin.shell: |
-    mysql -u root -p"{{ root_mysql_password }}" -e "SELECT 1;" &>/dev/null
+    # First, check whether the permanent password already works
+    if mysql -u root -p"{{ root_mysql_password }}" -e "SELECT 1;" >/dev/null 2>&1; then
+      echo "Root password is already configured"
 
-    if [ $? -eq 0 ]; then
-      echo "Root password already configured"
     else
-      mysql -e "SELECT 1;" &>/dev/null
+      # Read the temporary password generated during fresh installation
+      temporary_password=$(awk -F': ' \
+        '/temporary password is generated for root@localhost:/ {password=$NF} END {print password}' \
+        /var/log/mysqld.log)
 
-      if [ $? -eq 0 ]; then
-        mysql -e "ALTER USER 'root'@'localhost' IDENTIFIED BY '{{ root_mysql_password }}'; FLUSH PRIVILEGES;"
-      else
-        echo "ERROR: MySQL root login failed"
+      if [ -z "$temporary_password" ]; then
+        echo "ERROR: No temporary MySQL root password found"
         exit 1
       fi
+
+      # Use the temporary password to set the permanent password
+      mysql --connect-expired-password -u root -p"${temporary_password}" \
+        -e "ALTER USER 'root'@'localhost' IDENTIFIED BY '{{ root_mysql_password }}';"
     fi
 
+    # Create and configure remote root access
     mysql -u root -p"{{ root_mysql_password }}" -e "
     CREATE USER IF NOT EXISTS 'root'@'%' IDENTIFIED BY '{{ root_mysql_password }}';
+    ALTER USER 'root'@'%' IDENTIFIED BY '{{ root_mysql_password }}';
     GRANT ALL PRIVILEGES ON *.* TO 'root'@'%' WITH GRANT OPTION;
     "
 
+    echo "MySQL root password and remote access configured"
+  args:
+    executable: /bin/bash
+  no_log: true
