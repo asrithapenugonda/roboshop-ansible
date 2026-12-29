@@ -53,11 +53,13 @@
   ansible.builtin.copy:
     src: mongodb.repo
     dest: /etc/yum.repos.d/mongo.repo
+  when: schema_load
 
 - name: Install mongodb
   ansible.builtin.dnf:
     name: mongodb-org
     state: installed
+  when: schema_load
 
 
 - name: Load catalogue schema
@@ -65,7 +67,7 @@
     login_host: mongodb-dev.robospace.online
     file: /app/schema/{{component}}.js
     idempotent: yes
-
+  when: schema_load
 
 
 
