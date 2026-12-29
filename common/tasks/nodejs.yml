@@ -50,6 +50,6 @@
     enabled: yes
 
 - name: Load schema
-  import_tasks: "{{schema_type}}-schema.yml"
+  import_tasks: "{{schema_type}}"-schema.yml
   when: schema_load
 
