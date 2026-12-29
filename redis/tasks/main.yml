@@ -50,7 +50,7 @@
     path: /etc/redis/redis.conf
     regexp: '^protected-mode'
     line: 'protected-mode no'
-  notify: Restart Redis
+
 
 - name: Start and enable redis
   ansible.builtin.systemd:
