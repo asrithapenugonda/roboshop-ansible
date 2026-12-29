@@ -2,7 +2,8 @@
 
 - name: Disable mysql default model
   ansible.builtin.command:
-  cmd: dnf module disable mysql -y
+    cmd:  dnf module disable mysql -y
+
 
 - name: Copy mysql repo
   ansible.builtin.copy:
