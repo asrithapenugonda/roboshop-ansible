@@ -1,0 +1,45 @@
+
+
+- name: Disable mysql default model
+  ansible.builtin.command:
+  cmd: dnf module disable mysql -y
+
+- name: Copy mysql repo
+  ansible.builtin.copy:
+    src: mysql.repo
+    dest: /etc/yum.repo.d/mysql.repo
+
+- name: INstall mysql server
+  ansible.builtin.dnf:
+    name: mysql-community-server
+    state: installed
+
+- name: start mysql service
+  ansible.builtin.systemd:
+    name: mysqld
+    state: restarted
+    enabled: yes
+
+
+- name: Configure MySQL root password and remote access
+  ansible.builtin.shell: |
+    mysql -u root -p"{{ root_mysql_password }}" -e "SELECT 1;" &>/dev/null
+
+    if [ $? -eq 0 ]; then
+      echo "Root password already configured"
+    else
+      mysql -e "SELECT 1;" &>/dev/null
+
+      if [ $? -eq 0 ]; then
+        mysql -e "ALTER USER 'root'@'localhost' IDENTIFIED BY '{{ root_mysql_password }}'; FLUSH PRIVILEGES;"
+      else
+        echo "ERROR: MySQL root login failed"
+        exit 1
+      fi
+    fi
+
+    mysql -u root -p"{{ root_mysql_password }}" -e "
+    CREATE USER IF NOT EXISTS 'root'@'%' IDENTIFIED BY '{{ root_mysql_password }}';
+    GRANT ALL PRIVILEGES ON *.* TO 'root'@'%' WITH GRANT OPTION;
+    "
+  no_log: true
