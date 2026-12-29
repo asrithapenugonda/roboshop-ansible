@@ -1,4 +1,4 @@
-- name: Import Node js
-  anisble.builtin.import_role:
+- name: Import NodeJs
+  ansible.builtin.import_role:
     name: common
-    tasks: nodejs.yml
+    tasks_from: nodejs
