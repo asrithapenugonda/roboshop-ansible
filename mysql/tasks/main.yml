@@ -43,4 +43,4 @@
     CREATE USER IF NOT EXISTS 'root'@'%' IDENTIFIED BY '{{ root_mysql_password }}';
     GRANT ALL PRIVILEGES ON *.* TO 'root'@'%' WITH GRANT OPTION;
     "
-  no_log: true
+
