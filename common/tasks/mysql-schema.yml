@@ -1,0 +1,8 @@
+- name: Load mysql schema
+  ansible.mysql.mysql_db:
+    state: import
+    name: all
+    target: /app/schema/{{component}}.sql
+    login_host: mysql-dev.robospace.online
+    login_user: root
+    login_password: "{{ root_mysql_password}}"
