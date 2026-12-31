@@ -1,3 +1,9 @@
+- name: Install MySQL client
+  ansible.builtin.dnf:
+    name: mysql
+    state: present
+  become: true
+
 - name: Install PyMySQL dependency
   ansible.builtin.dnf:
     name: python3-PyMySQL
