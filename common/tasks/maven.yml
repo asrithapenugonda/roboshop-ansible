@@ -22,5 +22,6 @@
   ansible.builtin.include_tasks: systemd.yml
 
 - name: Load schema
-  ansible.builtin.include_tasks: "{schema_type}-schema.yml"
+  ansible.builtin.include_tasks: "{{schema_type}}-schema.yml"
   when: schema_load
+
