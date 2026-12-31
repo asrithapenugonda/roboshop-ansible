@@ -1,34 +1,4 @@
-#source common.sh
-#
-#if [ -z "${root_mysql_password}" ]; then
-#echo "Variable root_mysql_password is needed"
-#exit
-#fi
-#install_requirements
-#component=shipping
-#schema_load=true
-#schema_type=mysql
-#
-#maven
-
-- name: Install maven
-  ansible.builtin.dnf:
-    name: maven
-    state: installed
-
-- name: Load schema
-  ansible.builtin.include_tasks: app-prereq.yml
-
-
-- name: Build Maven package
-  ansible.builtin.command:
-    cmd: mvn clean package
-    chdir: /app
-
-- name: Copy application JAR to application location
-  ansible.builtin.command:
-    cmd: mv target/{{ component }}-1.0.jar {{ component }}.jar
-    chdir: /app
-
-- name: Configure systemd service
-  ansible.builtin.include_tasks: systemd.yml
+- name: Import maven
+  ansible.builtin.import_roles:
+    name: common
+    tasks_from: maven
