@@ -52,7 +52,7 @@
     name:
       - erlang
       - rabbitmq-server
-    state: Installed
+    state: installed
 
 - name: start rabbitmq service
   ansible.builtin.systemd:
