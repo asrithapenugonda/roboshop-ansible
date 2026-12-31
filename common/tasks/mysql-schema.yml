@@ -2,20 +2,25 @@
   ansible.builtin.dnf:
     name: mysql
     state: present
-  become: true
 
 - name: Install PyMySQL dependency
   ansible.builtin.dnf:
     name: python3-PyMySQL
     state: present
-  become: true
 
+- name: Fix legacy MySQL GRANT syntax
+  ansible.builtin.replace:
+    path: /app/schema/shipping.sql
+    regexp: "GRANT ALL ON cities\\.\\* TO 'shipping'@'%' IDENTIFIED BY 'RoboShop@1';"
+    replace: |
+      CREATE USER IF NOT EXISTS 'shipping'@'%' IDENTIFIED BY 'RoboShop@1';
+      GRANT ALL PRIVILEGES ON cities.* TO 'shipping'@'%';
 
 - name: Load mysql schema
-  ansible.mysql.mysql_db:
+  community.mysql.mysql_db:
     state: import
     name: all
-    target: /app/schema/{{component}}.sql
+    target: /app/schema/{{ component }}.sql
     login_host: mysql-dev.robospace.online
     login_user: root
-    login_password: "{{ root_mysql_password}}"
+    login_password: "{{ root_mysql_password }}"
