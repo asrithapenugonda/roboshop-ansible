@@ -7,6 +7,13 @@
 - name: Load schema
   ansible.builtin.include_tasks: app-prereq.yml
 
+- name: Fix MySQL JDBC authentication URL for shipping
+  ansible.builtin.lineinfile:
+    path: /app/src/main/java/com/instana/robotshop/shipping/JpaConfig.java
+    regexp: '^\s*String JDBC_URL ='
+    line: '        String JDBC_URL = String.format("jdbc:mysql://%s/cities?useSSL=false&autoReconnect=true&allowPublicKeyRetrieval=true", System.getenv("DB_HOST") == null ? "mysql" : System.getenv("DB_HOST"));'
+  when: component == "shipping"
+
 
 - name: Build Maven package
   ansible.builtin.command:
